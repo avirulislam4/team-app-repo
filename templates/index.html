@@ -1,34 +1,66 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Role hires</title>
+  <meta charset="UTF-8">
+  <title>Crew Hiring Recommendations (v1)</title>
 </head>
 <body>
-    <table>
-        <thead>
-            <tr>
-                <th>role_hired</th>
-                <th>would_hire_again</th>
-            </tr>
-        </thead>
-        <tbody id="rows"></tbody>
-    </table>
-    <script>
-        fetch("/api/data")
-            .then(response => response.json())
-            .then(data => {
-                const tbody = document.getElementById("rows");
-                data.forEach(item => {
-                    const row = document.createElement("tr");
-                    const role = document.createElement("td");
-                    const hireAgain = document.createElement("td");
-                    role.textContent = item.role_hired;
-                    hireAgain.textContent = item.would_hire_again;
-                    row.append(role, hireAgain);
-                    tbody.appendChild(row);
-                });
-            });
-    </script>
+  <h3>Database Sample (role_hires)</h3>
+  <table border="1">
+    <thead>
+      <tr>
+        <th>role_hired</th>
+        <th>would_hire_again</th>
+      </tr>
+    </thead>
+    <tbody id="sample-rows"></tbody>
+  </table>
+
+  <hr>
+
+  <h3>New Job Post: Past Search Methods Used</h3>
+  <form id="predict-form">
+    <label><input type="checkbox" id="classmates"> Asking Classmates</label><br>
+    <label><input type="checkbox" id="already_know"> Asking Someone You Already Know</label><br>
+    <label><input type="checkbox" id="worked_before"> Asking Someone You've Worked With</label><br>
+    <label><input type="checkbox" id="insta_iso"> Instagram ISOs ("In Search Of")</label><br>
+    <label><input type="checkbox" id="peer_rec"> Word-of-mouth / Peer Recommendations</label><br><br>
+    <button type="submit">Get Hiring Pattern &amp; Recommendation</button>
+  </form>
+
+  <p id="result"></p>
+
+  <script>
+    fetch("/api/data")
+      .then(res => res.json())
+      .then(rows => {
+        const tbody = document.getElementById("sample-rows");
+        rows.forEach(r => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${r.role_hired}</td><td>${r.would_hire_again}</td>`;
+          tbody.appendChild(tr);
+        });
+      });
+
+    document.getElementById("predict-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        classmates: document.getElementById("classmates").checked ? 1 : 0,
+        already_know: document.getElementById("already_know").checked ? 1 : 0,
+        worked_before: document.getElementById("worked_before").checked ? 1 : 0,
+        insta_iso: document.getElementById("insta_iso").checked ? 1 : 0,
+        peer_rec: document.getElementById("peer_rec").checked ? 1 : 0,
+      };
+
+      const res = await fetch("/api/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const out = await res.json();
+      document.getElementById("result").textContent =
+        `Pattern: ${out.segment} -> Recommendation: ${out.recommendation}`;
+    });
+  </script>
 </body>
 </html>
