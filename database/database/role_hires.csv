@@ -1,13 +1,30 @@
 hire_id,production_id,role_hired,ease_of_finding,performance_rating,would_hire_again,flaked_last_minute
-1,1,Director of Photography (DP),5,8,Y,Y
-2,2,Line Producer / UPM,1,1,N,N
-3,3,Director of Photography (DP),8,10,Y,N
-4,4,Gaffer,3,8,Y,N
-5,5,Director of Photography (DP),8,10,Y,N
-6,6,1st Assistant Camera (1st AC),6,10,Y,N
-7,7,Sound Recordist / Mixer,5,9,Y,N
-8,8,Director of Photography (DP),9,10,Y,N
-9,9,Sound Recordist / Mixer,3,7,Y,N
-10,10,Director of Photography (DP),6,8,Y,N
-11,11,Sound Recordist / Mixer,4,9,Y,N
-12,12,Gaffer,7,10,Y,N
+1,1,DP,5,,Yes,Yes
+2,1,Post_Color,8,,Yes,No
+3,1,Driver,4,,No,No
+4,2,DP,3,,Yes,No
+5,2,AD,7,,Yes,No
+6,2,Production_Sound,2,,No,No
+7,3,AD,9,,Yes,No
+8,3,DP,5,,Yes,No
+9,3,Camera_AC,6,,Yes,No
+10,4,Art_Dept,7,,Yes,No
+11,4,UPM,7,,Yes,No
+12,4,AD,6,,No,No
+13,5,Art_Dept,4,,Yes,Yes
+14,5,Camera_AC,9,,Yes,No
+15,6,DP,3,,Yes,Yes
+16,6,UPM,1,,Yes,No
+17,6,Art_Dept,2,,No,Yes
+18,7,DP,10,,Yes,No
+19,7,AD,10,,Yes,No
+20,7,Production_Sound,10,,No,No
+21,8,Driver,1,,Yes,No
+22,8,Post_Audio_Music,9,,Yes,No
+23,8,Post_Color,8,,No,No
+24,9,Post_Audio_Music,4,,Yes,No
+25,9,BTS_Photo,5,,Yes,No
+26,9,Hair_Makeup,3,,Yes,No
+27,10,Grip_Electric,5,,Yes,No
+28,10,Grip_Electric,5,,Yes,No
+29,10,Art_Dept,6,,Yes,No
