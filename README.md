@@ -2,7 +2,7 @@
 
 TECH-UB 24 · Group 7: Karen, Nicholas, Avirul, Adriana
 
-A deployed 3-tier skeleton: **Browser (templates/index.html) → Flask (app.py) → Postgres on Railway**, built on our own dataset, `survey_data.csv` (student-film producers rating the crew they hired and where they found them). The content is placeholder: it proves the plumbing works so the real analyses and UI can be plugged in later.
+A deployed 3-tier skeleton: **Browser (React app in `frontend/`) → Flask (app.py) → Postgres on Railway**, built on our own dataset, `survey_data.csv` (student-film producers rating the crew they hired and where they found them). The content is placeholder: it proves the plumbing works so the real analyses and UI can be plugged in later.
 
 ## Files
 
@@ -12,16 +12,16 @@ A deployed 3-tier skeleton: **Browser (templates/index.html) → Flask (app.py) 
 | `schema.sql` | Normalized schema: `productions`, `crew_roles`, `sourcing_channels`, `hires`, and bridge table `hire_channels` (the 11 multi-valued 0/1 sourcing-channel columns) |
 | `deploy_db.py` | psycopg2 + python-dotenv loader: connects to `DATABASE_URL`, runs `schema.sql`, parses the CSV, populates the tables, prints row counts |
 | `app.py` | Flask backend (reads `DATABASE_URL` via python-dotenv) |
-| `templates/index.html` | Plain-JS frontend: fetches data on page load, **Shuffle Names** button reorders the list in the browser |
+| `frontend/` | React + Vite frontend (`src/App.jsx`). In development Vite proxies `/api` to Flask; in production Flask serves the built `frontend/dist` |
 | `requirements.txt` | flask, psycopg2-binary, python-dotenv, gunicorn |
-| `Dockerfile` | python:3.10-slim, installs requirements, runs gunicorn on `0.0.0.0:$PORT` |
+| `Dockerfile` | Two-stage build: Node builds the React app, then python:3.10-slim installs requirements, copies in `frontend/dist` and runs gunicorn on `0.0.0.0:$PORT` |
 | `.env.example` | Template for your local `.env` (the real `.env` is git-ignored and never committed) |
 
 ## Endpoints
 
 | Route | What it does | Layer |
 |---|---|---|
-| `GET /` | Serves `templates/index.html` | frontend |
+| `GET /` | Serves the built React app (`frontend/dist/index.html`) | frontend |
 | `GET /api/productions` | Production names (and details) from Postgres as JSON | backend → database |
 | `GET /api/role-stats` | Per crew role: avg ease of finding, performance, % rehired, % flaked | model in SQL |
 | `POST /api/recommend` | Takes a crew role, ranks sourcing channels by the performance of hires found through them | user input → model → database |
@@ -48,14 +48,39 @@ git status          # .env must NOT be listed
 
 ## Step 2 — Seed the database & run locally
 
+Seed the database once:
+
 ```bash
 source venv/bin/activate
 pip install -r requirements.txt
-python deploy_db.py     # creates tables, loads survey_data.csv, prints row counts
-python app.py           # http://localhost:5000  → click "Shuffle Names"
+python deploy_db.py     # creates tables, loads the data, prints row counts
 ```
 
-(On a Mac, if port 5000 is taken by AirPlay Receiver, run `PORT=5001 python app.py`.)
+### Run locally
+
+Use two terminals. You need Node.js 20.19+ (or 22.12+) for the frontend.
+
+**Terminal 1 — backend (Flask API on port 5001):**
+
+```bash
+source venv/bin/activate
+python app.py
+```
+
+**Terminal 2 — frontend (Vite dev server):**
+
+```bash
+cd frontend && npm install && npm run dev
+```
+
+Open the URL Vite prints (http://localhost:5173). Vite forwards every `/api/...` request to Flask on port 5001, and edits to `frontend/src` reload instantly.
+
+To check the production setup (one server, as on Railway), build the frontend and open Flask directly:
+
+```bash
+cd frontend && npm run build && cd ..
+python app.py           # http://localhost:5001
+```
 
 ## Step 3 — Docker & deploy to Railway
 

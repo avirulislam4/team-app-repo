@@ -1,12 +1,14 @@
 import os
 import math
 import psycopg2
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 from dotenv import load_dotenv
 
 load_dotenv()
 
-app = Flask(__name__)
+# The React build (frontend/dist) is served as static files from the site root.
+FRONTEND_DIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "frontend", "dist")
+app = Flask(__name__, static_folder=FRONTEND_DIST, static_url_path="")
 
 # ------------------------------------------------------------------
 # Fitted v1 Model Parameters (from group7_v1_model, k=3 on 29 hires)
@@ -87,7 +89,7 @@ def get_db_connection():
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return send_from_directory(app.static_folder, "index.html")
 
 
 @app.route("/api/data")
